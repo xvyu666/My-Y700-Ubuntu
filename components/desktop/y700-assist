@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+"""Small D-Bus client for Plasma. No clipboard, voice transcripts or temp files."""
+import sys
+import subprocess
+import signal
+import dbus
+
+bus = dbus.SessionBus()
+kb = 'fyi.fortime.Fcitx5Osk'
+path = '/fyi/fortime/Fcitx5Osk/Controller'
+ki = kb+'.Controller1'
+kwin = 'org.kde.KWin'
+hide = 'org.y700.HideTop'
+unit = 'my-y700-hide.service'
+
+
+def call(name, obj, interface, method, *args):
+    proxy = dbus.Interface(bus.get_object(name, obj, introspect=False), interface)
+    return getattr(proxy, method)(*args, timeout=1)
+
+
+def get(name, obj, iface, prop):
+    try:
+        return bool(call(name, obj, 'org.freedesktop.DBus.Properties', 'Get', iface, prop))
+    except dbus.DBusException:
+        return False
+
+
+def voice(op):
+    return str(call(kb, path, 'org.y700.Typing1', 'Voice', op))
+
+
+def main(action):
+    if action == 'hold':
+        if bus.request_name(hide, dbus.bus.NAME_FLAG_DO_NOT_QUEUE) == 1:
+            signal.pause()
+        return
+    visible = get(kb, path, ki, 'Visible') if bus.name_has_owner(kb) else False
+    desktop = get(kwin, '/KWin', kwin, 'showingDesktop')
+    hidden = bus.name_has_owner(hide)
+    listening = False
+    if bus.name_has_owner(kb):
+        try:
+            listening = bool(voice('status'))
+        except dbus.DBusException:
+            pass
+    if action == 'status':
+        print(*(int(v) for v in (visible, listening, not hidden, desktop)), sep='|')
+    elif action == 'toggle-topbar':
+        subprocess.run(['systemctl', '--user', 'stop' if hidden else 'start', unit], check=True)
+    elif action == 'show-desktop':
+        call(kwin, '/KWin', kwin, 'showDesktop', not desktop)
+    elif not bus.name_has_owner(kb):
+        return '请先启用 Y700 键盘'
+    elif action == 'toggle-kb':
+        call(kb, path, ki, 'ChangeVisible', not visible)
+    elif action == 'toggle-voice':
+        return voice('finish' if listening else 'start')
+
+
+if __name__ == '__main__':
+    try:
+        msg = main(sys.argv[1])
+    except (dbus.DBusException, subprocess.CalledProcessError):
+        msg = '当前会话缺少相应服务'
+    if msg:
+        subprocess.run(['notify-send', 'Y700', msg])

@@ -1,0 +1,19 @@
+name: Check project
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests
+      - run: node tests/layout.cjs
+      - run: python3 install.py plan all
+      - run: |
+          bash -n tools/build.sh
+          sh -n components/desktop/metrics
+          sh -n components/desktop/y700-hud-metrics
+          git diff --check

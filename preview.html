@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的 Y700 刷 Ubuntu 系统 · 项目预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#132634;font:16px/1.7 "Microsoft YaHei",sans-serif}main,header{width:min(1160px,92%);margin:auto}
+header,nav,.bar,.deck,.picker{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header{height:78px}header strong{letter-spacing:1px}header i{display:inline-block;margin-right:12px;width:20px;height:16px;background:#13786e;border-radius:4px;box-shadow:4px -4px #90e4cf;vertical-align:-2px}a{color:#12685e;font-weight:600;text-underline-offset:5px}
+nav a{text-decoration:none;font-size:14px}nav a:hover{text-decoration:underline}section{margin-bottom:28px}
+.hero{isolation:isolate;position:relative;display:grid;align-items:center;grid-template-columns:42% 58%;border-radius:28px;padding:54px 40px 54px 50px;background:radial-gradient(ellipse at 90% 80%,#205363 0,transparent 56%),#102534;color:#f5ffff;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#7adde92b 1px, transparent 1px) 0 0/20px 20px;mask-image:linear-gradient(90deg,transparent 30%,black)}
+small{font:bold 12px/1.5 Consolas,monospace;letter-spacing:1.7px;color:#12685e}
+.hero small,em{color:#87e5cf;font-style:normal}
+h1{font-size:clamp(38px,4.3vw,63px);letter-spacing:-2px;line-height:1.18;margin:20px 0 22px}h2{font-size:25px;line-height:1.4;margin:8px 0 12px}p{margin:10px 0 18px;color:#4a6371}
+.hero p{font-size:17px;color:#c9dbe4;max-width:370px;margin-bottom:30px}
+.hero a{background:#87e5cf;display:inline-block;padding:10px 23px;color:#103631;text-decoration:none;font-size:15px;border-radius:10px}
+.tablet{position:relative;margin:8px 32px 8px 0;border:10px solid #080e16;border-radius:23px;box-shadow:0 0 0 2px #6b8395,0 26px 34px #04152185;background:#121e2a}
+.tablet img{display:block;width:100%;border-radius:13px}.tablet img.float{width:26%;position:absolute;right:-8%;bottom:-5%;filter:drop-shadow(0 12px 15px #03142665)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}article,.picker,.gallery{background:white;border-radius:20px;border:1px solid #dbe6e6;padding:28px 32px}
+article p{min-height:55px}article a{font-size:14px}.tag{float:right;border-radius:6px;background:#fff2db;color:#8c510e;font-size:13px;padding:2px 11px}
+.tag.good{background:#dcf8ee;color:#176154}
+.picker{align-items:flex-start;gap:30px}.picker>div{flex:1}label{display:inline-block;margin:4px 14px 2px 0;font-size:15px}input{accent-color:#13786e}pre{background:#102534;color:#b4f9e4;border-radius:12px;padding:16px 20px;font:15px/1.8 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+button{font:inherit;font-size:14px;background:#eef3f4;color:#264252;border:0;padding:8px 16px;border-radius:9px;cursor:pointer}button[aria-pressed=true]{background:#155e58;color:white}
+.deck{justify-content:center;background:#e5edf1;border-radius:14px;padding:18px;margin-top:18px;min-height:480px}.deck img{max-height:460px;max-width:100%;border-radius:12px}.deck img+img{max-width:42%}footer{padding:0 0 32px;color:#56717d;font-size:14px}#desc{margin-bottom:0}
+@media(max-width:900px){.hero,.grid{grid-template-columns:1fr}.hero{padding:32px}.tablet{margin-top:40px}.picker,.bar{display:block}pre{margin-top:18px}.deck{min-height:220px}nav a:first-child{display:none}article,.picker,.gallery{padding:22px}.hero p{max-width:none}}
+@media(max-width:530px){nav{gap:10px}header strong{font-size:14px}header i{margin-right:6px}nav a{font-size:12px}button{padding:7px 9px}.deck{padding:10px;gap:8px}.deck img{max-width:48%}.deck img:only-child{max-width:100%}h2{font-size:21px}}
+</style>
+<header><strong><i></i>MY Y700 / UBUNTU</strong><nav><a href="README.md">项目首页</a><a href="#install">组件选择</a><a href="#gallery">实机截图</a></nav></header>
+<main>
+<section class="hero">
+<div><small>TB321FU　 /　 KDE PLASMA　 /　 ARM64</small>
+<h1>我的 Y700<br>刷 <em>Ubuntu</em> 系统</h1>
+<p>保留 Android，再把 Kubuntu 做成适合手指操作的平板桌面。</p>
+<a href="#steps">查看两步方案　↓</a></div>
+<div class="tablet"><img src="docs/images/keyboard.png" alt="参考机开发键盘"><img class="float" src="docs/images/fixed.png" alt="侧栏展开示意"></div>
+</section>
+<section class="grid" id="steps">
+<article><span class="tag">仅核对与验收</span><small>01　/　DUAL BOOT</small><h2>保留 Android，增加 Kubuntu</h2>
+<p>还原参考机的安装经过，核对锁定状态、面板和独立分区。原厂锁定设备的免解安装路径仍待验证。</p><a href="docs/01-dual-boot.md">阅读双系统记录 ↗</a></article>
+<article><span class="tag good">可单装或装齐</span><small>02　/　TOUCH DESKTOP</small><h2>复刻触控桌面</h2>
+<p>触屏键盘、右侧胶囊和 Plasma 面板。先预览文件清单，再按需安装，已有面板默认保留。</p><a href="docs/02-components.md">查看安装与回退 ↗</a>　 <a href="docs/03-manual.md">手动教程 ↗</a></article>
+</section>
+<section class="picker" id="install"><div><small>INSTALL　/　仅预览命令</small><h2>想装哪几项？</h2>
+<label><input type="checkbox" checked value="keyboard"> 触屏键盘</label><label><input type="checkbox" checked value="sidebar"> 右侧胶囊</label><label><input type="checkbox" checked value="desktop"> 桌面布局</label>
+<p>先按教程安装依赖。此页面离线运行，不执行命令。布局需另行确认应用。</p></div>
+<div><pre aria-live="polite" id="code"></pre></div></section>
+<section class="gallery" id="gallery"><div class="bar"><h2>参考机截图</h2><div><button>开发键盘</button> <button>快捷控制</button> <button>快捷键</button> <button>滚轮</button></div></div>
+<div class="deck"></div><p id="desc"></p></section>
+<footer>本地预览版　·　首页使用实机截图组合演示。此项目不含系统镜像、个人账户或第三方输入法运行时。</footer>
+</main>
+<script>
+const inputs=[...document.querySelectorAll('input')]
+function commands(){
+ const selected=inputs.filter(i=>i.checked).map(i=>i.value)
+ const names=selected.length===3?['all']:selected
+ document.querySelector('#code').textContent=names.length?names.flatMap(n=>['plan','install','verify'].map(op=>'python3 install.py '+op+' '+n)).concat(selected.includes('desktop')?['python3 tools/layout.py']:[]).join('\n'):'请先选择组件'
+}
+inputs.forEach(i=>i.onchange=commands)
+commands()
+const gallery=[
+ [['keyboard'],'开发模式提供功能键、方向键、组合键和悬浮工具栏。顶部显示 CPU、GPU 频率比例和电池端功率。'],
+ [['capsule-moving','fixed'],'右侧胶囊可展开快捷控制面板。语音及性能模式需单独配置。'],
+ [['shortcuts'],'按应用类别切换快捷键，支持自定义与拖动排序。'],
+ [['wheel-rail'],'用侧边滚轮上下翻页。首次使用需要桌面门户授权。']
+]
+const buttons=[...document.querySelectorAll('button')]
+function slide(n){
+ const [files,desc]=gallery[n]
+ document.querySelector('.deck').replaceChildren(...files.map(name=>{let img=new Image();img.src='docs/images/'+name+'.png';img.alt=buttons[n].textContent;return img}))
+ document.querySelector('#desc').textContent=desc
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
+}
+buttons.forEach((b,i)=>b.onclick=()=>slide(i))
+slide(0)
+</script></html>

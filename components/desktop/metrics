@@ -1,0 +1,8 @@
+#!/bin/sh
+# Leave the last reading in place while the internal panel is off.
+for f in /sys/class/drm/card*-DSI-1/dpms; do
+    if [ -r "$f" ] && IFS= read -r state < "$f" && [ "$state" = Off ]; then
+        exit 0
+    fi
+done
+exec "$(dirname "$0")/y700-hud-metrics"

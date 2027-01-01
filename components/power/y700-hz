@@ -1,0 +1,58 @@
+#!/usr/bin/python3 -I
+"""Resolve the current internal-panel mode by geometry and measured rate."""
+import os,sys,time,subprocess,json
+from pathlib import Path
+doctor='/usr/bin/kscreen-doctor'
+def select(outputs):
+    panels=[o for o in outputs if o['name']=='DSI-1' and o['connected'] and o['enabled']]
+    if len(panels)!=1: raise ValueError('内屏尚未启用')
+    o=panels[0]
+    modes={}
+    current=None
+    for m in o['modes']:
+        if (m['size']['width'],m['size']['height'])!=(1600,2560): continue
+        hz=float(m['refreshRate'])
+        key=round(hz)
+        if key not in (60,90,120,144,165) or abs(hz-key)>.3: continue
+        if not str(m['id']).isdigit():continue
+        if key not in modes or abs(hz-key)<abs(modes[key][1]-key):
+            modes[key]=(str(m['id']),hz)
+        if str(m['id'])==str(o['currentModeId']):current=key
+    if current is None:raise ValueError('当前内屏模式无法确认，未强制切换')
+    return current,modes
+def run(*args):
+    return subprocess.check_output([doctor,*args],text=True,timeout=5)
+def live():return select(json.loads(run('-j'))['outputs'])
+def main(args):
+    login=args==['--login']
+    if login:
+        if not os.environ.get('WAYLAND_DISPLAY'):return
+        time.sleep(2)
+    if not os.environ.get('XDG_RUNTIME_DIR'):
+        os.environ['XDG_RUNTIME_DIR']='/run/user/'+str(os.getuid())
+    os.environ.setdefault('DBUS_SESSION_BUS_ADDRESS','unix:path='+os.environ['XDG_RUNTIME_DIR']+'/bus')
+    if Path(os.environ['XDG_RUNTIME_DIR'],'wayland-0').is_socket():
+        os.environ.setdefault('WAYLAND_DISPLAY','wayland-0')
+    for i in range(8 if login else 1):
+        try: cur,modes=live();break
+        except (ValueError,subprocess.SubprocessError):
+            if not login or i==7:raise
+            time.sleep(1)
+    choices=' / '.join(map(str,sorted(modes)))
+    if not args or args==['status']:
+        print(f'内屏 {cur} Hz，当前可用 {choices} Hz。登录时优先 60 Hz。');return
+    if login:args=['60']
+    if len(args)!=1 or args[0] not in map(str,modes):
+        raise ValueError('当前支持 y700-hz 加以下任一数值 '+choices)
+    rate=int(args[0])
+    if cur!=rate:
+        if login and any(p.read_text().strip()=='Off' for p in Path('/sys/class/drm').glob('card*-DSI-1/dpms')):return
+        run('output.DSI-1.mode.'+modes[rate][0])
+        for _ in range(10):
+            time.sleep(.24)
+            if live()[0]==rate:break
+        else:raise ValueError('刷新率切换后未通过核对')
+    print(f'已核对内屏 {rate} Hz')
+if __name__=='__main__':
+    try:main(sys.argv[1:])
+    except (ValueError,KeyError,IndexError,TypeError,OSError,subprocess.SubprocessError) as e:sys.exit('刷新率检查失败，'+str(e))

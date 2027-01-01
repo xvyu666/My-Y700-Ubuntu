@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Y700 60 Hz
+Name[zh_CN]=Y700 登录时使用 60 Hz
+Exec=/usr/local/bin/y700-hz --login
+OnlyShowIn=KDE;
+Terminal=false
+StartupNotify=false

@@ -1,0 +1,83 @@
+#!/bin/sh
+# Output: CPU_PCT|GPU_FREQ_PCT|HZ|PWR_STR|TOOLTIP
+
+umask 077
+STATE_FILE="$XDG_RUNTIME_DIR/y700_hud_cpu.prev"
+[ -d "$XDG_RUNTIME_DIR" ] || STATE_FILE=/dev/null
+
+# 1. CPU usage from /proc/stat delta
+read _ u n s i io irq sirq st _ < /proc/stat
+tot=$((u + n + s + i + io + irq + sirq + st))
+idle=$((i + io))
+cpu=0
+if [ -f "$STATE_FILE" ]; then
+    read pt pi < "$STATE_FILE"
+    dt=$((tot - pt))
+    di=$((idle - pi))
+    if [ "$dt" -gt 0 ]; then
+        cpu=$(( (100 * (dt - di)) / dt ))
+        [ "$cpu" -lt 0 ] && cpu=0
+        [ "$cpu" -gt 100 ] && cpu=100
+    fi
+fi
+printf '%s %s\n' "$tot" "$idle" > "$STATE_FILE"
+
+# 2. Adreno 750 GPU frequency ratio & MHz (same devfreq ratio as ksystemstats tb321fu_gpu)
+GPU_DIR="/sys/devices/platform/soc@0/3d00000.gpu/devfreq/3d00000.gpu"
+gpu=0
+gpu_mhz=0
+if [ -r "$GPU_DIR/cur_freq" ] && [ -r "$GPU_DIR/max_freq" ]; then
+    read cf < "$GPU_DIR/cur_freq"
+    read mf < "$GPU_DIR/max_freq"
+    gpu_mhz=$((cf / 1000000))
+    if [ "$mf" -gt 0 ]; then
+        gpu=$(( (100 * cf + mf / 2) / mf ))
+        [ "$gpu" -gt 100 ] && gpu=100
+    fi
+fi
+
+# 3. Active DSI-1 refresh rate from kwinoutputconfig.json (instant file read)
+hz=$(awk '
+    /"connectorName": "DSI-1"/ { in_dsi=1 }
+    in_dsi && /"refreshRate":/ {
+        gsub(/[^0-9]/, "", $2);
+        if ($2 + 0 > 0) { printf "%.0f", $2 / 1000; exit }
+    }
+' "$HOME/.config/kwinoutputconfig.json" 2>/dev/null)
+[ -z "$hz" ] && hz="--"
+
+# Battery terminal power. USB input includes other loads and conversion losses.
+BAT_DIR=
+for p in /sys/class/power_supply/battery /sys/class/power_supply/qcom-battmgr-bat; do
+    if [ -r "$p/capacity" ];then BAT_DIR=$p;break;fi
+done
+USB_DIR=/sys/class/power_supply/qcom-battmgr-usb
+getval(){
+    value=
+    if [ -r "$1" ];then IFS= read -r value 2>/dev/null < "$1" || value=;fi
+}
+bat_status=Unknown;bat_cap=--;bat_v=;bat_c=;usb_v=;usb_c=
+if [ -n "$BAT_DIR" ];then
+    getval "$BAT_DIR/status";bat_status=$value
+    getval "$BAT_DIR/capacity";[ -z "$value" ] || bat_cap=$value
+    getval "$BAT_DIR/current_now";bat_c=$value
+    getval "$BAT_DIR/voltage_now";bat_v=$value
+fi
+getval "$USB_DIR/online"
+if [ "$value" = 1 ];then
+    getval "$USB_DIR/voltage_now";usb_v=$value
+    getval "$USB_DIR/current_now";usb_c=$value
+fi
+LC_NUMERIC=C awk -v cpu="$cpu" -v gpu="$gpu" -v mhz="$gpu_mhz" -v hz="$hz" -v cap="$bat_cap" -v st="$bat_status" -v bv="$bat_v" -v bc="$bat_c" -v uv="$usb_v" -v uc="$usb_c" '
+BEGIN {
+    pw="--W"; info="电池功率暂不可用"
+    if (bv ~ /^[0-9]+$/ && bv>0 && bc ~ /^-?[0-9]+$/) {
+        w=bv*(bc<0?-bc:bc)/1e12
+        prefix=(st=="Charging"?"+":(st=="Discharging"?"-":""))
+        label=(st=="Charging"?"充电":(st=="Discharging"?"放电":(st=="Full"?"已满":(st=="Not charging"?"未充电":"电池"))))
+        pw=sprintf("%s%.1fW",w<0.05?"":prefix,w)
+        info=sprintf("%s · 电池端 %.2f W",label,w)
+    }
+    if (uv ~ /^[0-9]+$/ && uv>0 && uc ~ /^-?[0-9]+$/) info=info sprintf(" · USB 输入 %.2f W",uv*(uc<0?-uc:uc)/1e12)
+    printf "%s|%s|%s|%s|CPU %s%% · GPU 频率占上限 %s%%（%s MHz） · %s Hz · %s · 电量 %s%%\n",cpu,gpu,hz,pw,cpu,gpu,mhz,hz,info,cap
+}'
