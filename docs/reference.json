@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "scope": "historical_sample_only",
+  "board": "TB321FU",
+  "panel": "CSOT",
+  "android_observations": [
+    {
+      "phase": "before",
+      "at": "2026-12-30T19:51+08:00",
+      "second_os": null,
+      "flash_locked": "1",
+      "device_state": "locked",
+      "verified_boot_state": "green"
+    },
+    {
+      "phase": "after_first_menu",
+      "at": "2026-12-31T05:08+08:00",
+      "second_os": "macOS",
+      "flash_locked": "1",
+      "device_state": null,
+      "verified_boot_state": "green"
+    },
+    {
+      "phase": "after_kubuntu",
+      "at": null,
+      "second_os": "Kubuntu",
+      "flash_locked": null,
+      "device_state": null,
+      "verified_boot_state": null
+    }
+  ],
+  "ubuntu": {
+    "release": "26.04",
+    "architecture": "aarch64",
+    "plasma": "6.6.4",
+    "kernel": "7.2.6-12-tb321fu",
+    "root_label": "linxroot",
+    "root_fs": "ext4",
+    "esp_label": "linux_esp",
+    "android_data_label": "userdata"
+  },
+  "stock_to_kubuntu_tested": false,
+  "automated_os_install": false
+}

@@ -4,7 +4,7 @@
 
 - `components/keyboard` 与 `components/sidebar` 来自参考机的 Y700 本地开发版本，已按原文件的 GPL-3.0-only 标识和随附许可保留源码。移植版改动包括去掉固定用户编号、增加拼音回退、移除启动时自动调频、适配独立安装与服务冲突检查。详见 [GPL 文本](components/keyboard/LICENSES/GPL-3)。
 - `BreezeKeyPanel.qml` 改编自 KDE Plasma Keyboard 6.6.4 的同名控件，保留 Devin Lin 的署名及 [LGPL-3.0-only](components/keyboard/LICENSES/LGPL-3)。`Layout.js` 文件头记录了 The Qt Company 2021 的中文布局来源。安装后还会读取发行版提供的 Plasma Keyboard 中文布局。上游见 [KDE Plasma Keyboard](https://invent.kde.org/plasma/plasma-keyboard)。
-- 新增安装器、构建、布局脚本按文件头的 SPDX 标记管理。完整 GPL 文本见 [LICENSE](LICENSE)。其他未标许可证的本地桌面与电源脚本、文档及实机截图，公开发布前需由权利人确认授权范围。本预览版不为其擅自授予再分发许可。
+- 新增安装器、Agent 入口、构建、布局脚本按文件头的 SPDX 标记管理。完整 GPL 文本见 [LICENSE](LICENSE)。其他未标许可证的本地桌面与电源脚本、文档及实机截图，公开发布前需由权利人确认授权范围。本预览版不为其擅自授予再分发许可。
 - 截图来源为本项目参考机的键盘测试窗口、浮动菜单、快捷键面板、滚轮和顶栏，展示历史使用效果。未打包私人桌面配置、浏览器资料、联系人、输入历史、快捷键个人备份、设备原始日志、网络凭据、门户授权或 SSH 密钥。
 
 ## 外部项目

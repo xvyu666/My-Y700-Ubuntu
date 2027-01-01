@@ -4,6 +4,8 @@
 
 在已有 **Kubuntu 26.04 ARM64、Plasma 6.6、Wayland** 的系统中解压项目，用普通桌面账户在项目目录打开 Konsole。脚本不安装软件源、不改内核、不重启，也不会自动同意麦克风或远程控制权限。建议首次试用新建的 Linux 桌面账户，避免同旧版键盘及侧栏争用服务。
 
+希望 AI 接手操作时，先看[交接卡](06-agent.md)。原机用户不要直接重装，先用 `/usr/bin/python3 -B tools/agent.py ubuntu` 检查同名服务。
+
 ## 1　准备依赖
 
 ```bash

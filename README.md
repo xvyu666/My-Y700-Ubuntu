@@ -4,13 +4,26 @@
 
 我希望在平板上保留 Android，进入 Ubuntu 后也能用手指打字、切换窗口、翻页和写代码。这个项目记录了我的双系统经历，并把日常使用的键盘、右侧胶囊和桌面布局整理成了可以分开安装的源码包。
 
+[交给 AI 的三段提示词](docs/06-agent.md)　·　[AGENTS.md](AGENTS.md)　·　[原机实录](docs/00-case.md)
+
 [第一步 · 双系统核对](docs/01-dual-boot.md)　·　[第二步 · 组件安装](docs/02-components.md)　·　[手动教程](docs/03-manual.md)　·　[测试记录](docs/05-validation.md)
 
 ![参考机键盘和右侧菜单截图组合示意](docs/images/cover.png)
 
 [查看完整键盘截图](docs/images/keyboard.png)　·　[离线交互预览](preview.html)
 
-> **预览版的范围**　只安装了 Android 的用户请先看第一步。参考机操作前报告 BL 锁定，但缺少安装完成后的 Android 对照读数。当前没有经过验证的原厂免解 BL 安装流程。项目不含完整镜像或分区写入工具，也不承诺海外版兼容。已经进入 Kubuntu 的用户可以从第二步开始。
+> **预览版的范围**　只安装了 Android 的用户请先看第一步。首次双系统菜单出现后，Android 仍报告 `flash.locked=1` 和 `green`。当时的第二系统是 macOS，后来才换成 Kubuntu。没有找到换成 Kubuntu 后的 Android 复测。当前没有经过验证的原厂免解 BL 安装流程。项目不含完整镜像或分区写入工具，也不承诺海外版兼容。已经进入 Kubuntu 的用户可以从第二步开始。
+
+## 先让 AI 识别现场
+
+解压项目后，把[交接卡](docs/06-agent.md)发给能运行终端的 AI。两条命令按当前所在环境二选一，默认只检查。
+
+| 环境 | 只读入口 |
+|---|---|
+| 电脑连接一台获授权的 Android | `python -B tools/agent.py android` |
+| 已进入 Kubuntu 的平板 | `/usr/bin/python3 -B tools/agent.py ubuntu` |
+
+原机已有自定义组件时，返回 `existing_setup` 和退出码 3，提示保留现场。全新账户检查通过后才可按[操作说明](AGENTS.md)安装。此工具不安装操作系统。
 
 ## 01　保留 Android，了解双系统
 

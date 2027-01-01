@@ -35,10 +35,18 @@ button{font:inherit;font-size:14px;background:#eef3f4;color:#264252;border:0;pad
 </section>
 <section class="grid" id="steps">
 <article><span class="tag">仅核对与验收</span><small>01　/　DUAL BOOT</small><h2>保留 Android，增加 Kubuntu</h2>
-<p>还原参考机的安装经过，核对锁定状态、面板和独立分区。原厂锁定设备的免解安装路径仍待验证。</p><a href="docs/01-dual-boot.md">阅读双系统记录 ↗</a></article>
+<p>首次双系统菜单返回安卓后，设备仍报告锁定。后来换为 Kubuntu，缺少这一步之后的安卓复测。</p><a href="docs/01-dual-boot.md">核对流程 ↗</a>　 <a href="docs/00-case.md">原机时间线 ↗</a></article>
 <article><span class="tag good">可单装或装齐</span><small>02　/　TOUCH DESKTOP</small><h2>复刻触控桌面</h2>
 <p>触屏键盘、右侧胶囊和 Plasma 面板。先预览文件清单，再按需安装，已有面板默认保留。</p><a href="docs/02-components.md">查看安装与回退 ↗</a>　 <a href="docs/03-manual.md">手动教程 ↗</a></article>
 </section>
+<section class="picker" id="agent"><div><small>AI AGENT　/　只读接手</small><h2>先识别设备，保留已有设置</h2>
+<p>电脑连安卓时只读启动状态。已有 Kubuntu 时检查服务与面板。项目不含原厂免解 BL 刷机程序。</p>
+<a href="docs/06-agent.md">复制交接提示词 ↗</a>　 <a href="AGENTS.md">操作说明 ↗</a></div>
+<div><pre># 电脑连接 Android
+python -B tools/agent.py android
+
+# 平板已进入 Kubuntu
+python3 -B tools/agent.py ubuntu</pre></div></section>
 <section class="picker" id="install"><div><small>INSTALL　/　仅预览命令</small><h2>想装哪几项？</h2>
 <label><input type="checkbox" checked value="keyboard"> 触屏键盘</label><label><input type="checkbox" checked value="sidebar"> 右侧胶囊</label><label><input type="checkbox" checked value="desktop"> 桌面布局</label>
 <p>先按教程安装依赖。此页面离线运行，不执行命令。布局需另行确认应用。</p></div>
