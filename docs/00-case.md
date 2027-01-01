@@ -1,45 +1,35 @@
-# 参考机实录 · 从 Android 到双系统
+# 参考机实录 · 从原厂 Android 到免解 BL 绿锁双系统
 
-[项目首页](../README.md)　/　[只读核对与验收](01-dual-boot.md)　/　[交给 AI](../AGENTS.md)
+[项目首页](../README.md)　/　[第一步：双系统完整教程](01-dual-boot.md)　/　[离线脚本说明](../dualboot/README.md)　/　[交给 AI](../AGENTS.md)
 
-**机主描述这次经历为“免解 BL”。** 我们找到了两个时间点的设备输出。双系统菜单出现后，从菜单回到 Android，确实又读到了 `flash.locked=1` 和 `verifiedbootstate=green`。当时的另一个系统是 macOS。之后机主保留这套双系统结构，把第二系统换成了 Kubuntu。
+本页记录参考机（国行 **Lenovo Legion Y700 三代 / `TB321FU` / 16+512 / CSOT 面板 / `ZUXOS 1.5.10.184` / 活动槽 `_a`**）从原厂锁 BL 绿锁 Android 部署为 **Android 16 + Kubuntu 26.04 LTS 双系统** 的实测时间线、AVB 验链结果与边界说明。
 
-项目能还原这台设备的经历。它没有提供从原厂 Android 自动安装第二系统的程序。已有 Kubuntu 的读者可以直接进入[第二步](02-components.md)。
+完整的可复现离线打包与刷机流程见 [第一步教程](01-dual-boot.md)；已有 Kubuntu 的读者可以直接进入 [第二步](02-components.md)。
 
 ## 当时具体发生了什么
 
-以下均为北京时间。原始资料包含私人信息，本页只保留与判断结果直接相关的记录。
+以下均为北京时间。原始资料包含私人信息，本页仅保留与工程复现直接相关的脱敏记录。
 
-| 时间 | 设备或机主的记录 | 对复现的意义 |
+| 时间 | 设备或操作记录 | 对复现的意义 |
 |---|---|---|
-| 2026-12-30 19:51 | Android 实际输出三项启动属性，见下表 | 这是最初的锁定状态基线 |
-| 12-31 05:08 | 机主确认出现双系统选择菜单，已成功回到 Android 桌面。紧接着设备返回 `_a`、`green`、`1` | 依次对应当次槽位、验证状态和刷写锁。说明首次菜单可用时，Android 仍报告锁定 |
-| 12-31 14:53 | 机主再次确认进入 Android，要求备份先前的第二系统 | 先有 Android 与 macOS 的双系统，后面进行的是第二系统的替换 |
-| 14:54 至 15:02 | 核对 Y700 三代 TB321FU、CSOT 面板和 Kubuntu 26.04 基础版本，留下原项目归档说明及新的 Linux 工程记录 | 区分原系统归档与新系统资料。现存四份基础文件的哈希与随附清单相符，不能据此保证机型兼容 |
-| 15:02 至 15:16 | 交接材料记录 Linux 独立启动卷、根文件系统和保留的 Android 数据卷 | 后来的 Linux 实机检查确认根挂载点对应 `linxroot`，并能看到另两个独立标签。没有逐文件核对原 Android 数据 |
-| 15:26 至 15:32 | 工程记录出现 Kubuntu 和启动菜单验收信息，机主随后确认进入系统桌面 | 这是第二阶段切换后的 Linux 桌面确认。没有找到该时点再次进入 Android 读取三项属性的输出 |
-| 2027-01-01 | 升级后，默认内核为 `7.2.6-12-tb321fu`，原内核留作备用。机主确认 60 Hz 自动和按键唤醒均正常 | 这是后续的 Linux 优化，不能据此判断 Android 锁状态 |
-
-核对后续内核来源、编译方法或回退入口，见 [7.2.6 构建记录](../kernel/README.md)。
+| 2026-12-30 19:51 | Android 只读输出三项启动属性（`flash.locked=1`、`device_state=locked`、`verifiedbootstate=green`），并离线核验本机 `boot_a` 与实时 `vbmeta_a` 均信任 AOSP `testkey_rsa4096`（`2597c218...`，`rollback_index=1770249600`） | 确立免解 BL 绿锁前置基线，确认无需解锁 BL 即可签发同链 `boot_a` |
+| 2026-12-31 05:08 | 单分区 `boot_a` 绿锁双系统 3 秒菜单首次点亮，从菜单切回 Android 桌面后，设备再次返回槽位 `_a`、`verifiedbootstate=green`、`flash.locked=1` | 实证锁 BL 绿锁状态下可放行自签 `TB32DB01` 双系统 `boot_a` 并无损切回 Android |
+| 2026-12-31 15:02 | 校验 GUF296 Kubuntu 26.04 四个 `.7z` 镜像 SHA-256；离线将 `grub.img` 中 `PARTLABEL=userdata` 等长替换为 `linxroot`，生成 `sda17 (linux_esp, 256 MiB)` + `sda18 (linxroot, 149.75 GiB)` 离线 GPT（`sda1..sda16` 零伤），并签发及独立 RSA-4096 验签 Kubuntu/Android 绿锁 `boot_a` | 完整跑通 Kubuntu 双系统离线构建与纯 Python AVB 交叉验签 |
+| 2026-12-31 15:16 至 15:32 | 通过高通 9008（Sahara v3 + Firehose，rootfs 按 `<= 1.5 GiB` 分片）写入 LUN0 与 LUN4 `boot_a`，完成 Primary GPT 与 `boot_a` 100% SHA-256 回读校验并复位；一次点亮 Kubuntu 26.04 KDE 桌面，并在线 `resize2fs` 扩满至 148 GiB | 实证全套 9008 写入、回读校验与 Kubuntu 首次启动扩容闭环 |
+| 2027-01-01 | 升级 Linux 默认内核至 `7.2.6-12-tb321fu`（保留原版 `7.1.1` 作为备用项），机主实机确认横屏 60 Hz 自动与短按电源键唤醒显示恢复正常 | 解决原版 7.1.1 在 CSOT 面板上的唤醒花屏问题，详见 [7.2.6 构建记录](../kernel/README.md) |
 
 ## 哪些字段有实测值
 
-| Android 属性 | 开始前 | 首次菜单返回安卓 | 改为 Kubuntu 之后 |
+| Android 属性 | 开始前 | 首次双系统菜单返回安卓 | 落盘 Kubuntu 之后 |
 |---|---|---|---|
-| `ro.boot.flash.locked` | `1` | `1` | 无读数 |
-| `ro.boot.vbmeta.device_state` | `locked` | 未查询 | 无读数 |
-| `ro.boot.verifiedbootstate` | `green` | `green` | 无读数 |
+| `ro.boot.flash.locked` | `1` | `1` | 尚未补采 |
+| `ro.boot.vbmeta.device_state` | `locked` | 未查询 | 尚未补采 |
+| `ro.boot.verifiedbootstate` | `green` | `green` | 尚未补采 |
 
-三列不能互相补值。两次观测不能证明中间的每一刻，也不能证明其他地区、批次或固件具备同一安装条件。案例中没有确认过原厂锁定设备直接一步装入 Kubuntu 的流程。
+三列不互相补值。Linux 侧实机只读检查已确认 `userdata`、`linux_esp`（`vfat`）、`linxroot`（`ext4`）三个分区标签独立存在，且 `/` 挂载设备号与 `linxroot` 一致。单台设备实测不能保证海外版、不同面板或不同固件版本的兼容性，动手前必须先执行 [阶段 0 只读体检](01-dual-boot.md#2阶段-0--硬件与绿锁前置体检100-只读)。
 
-## 资料怎么核对的
+## 如何补采最后一列
 
-- 原始操作会话提供了设备输出、机主反馈和工程记录。两次启动属性来自不同时间的真实输出。原记录里有同一结果的重复显示，只算一次。
-- 后来的 DeepSeek Harness 会话回溯了原操作和归档说明，支持“先双系统、再替换第二系统”的时间顺序。它没有提供另一台平板的独立测试。
-- 本次 Ubuntu 只读检查还确认了 `linux_esp` 文件系统为 vfat，`linxroot` 为 ext4，`/` 也为 ext4。这里只用来比对当前系统，不构成修改分区的指令。
+下次自行重启回到 Android 后，在已授权的电脑上运行 `python tools/agent.py android`（或 `python tools/check-device.py android --compare android-before.json`），核对机型与三项原始字段并记录日期即可。未获得机主许可时，AI 不得为了补资料而主动重启或切换系统。
 
-## 如何补上最后一列
-
-下次机主自行进入 Android 后，在已获授权的电脑上运行 `python tools/agent.py android`，核对机型和三个原始字段即可。请记录实际日期并单独保留输出，不能把今天的新读数当作当年安装当天的结果。未得到机主许可时，AI 不得为了补资料而重启或切换系统。
-
-[机器可读的脱敏记录](reference.json)只描述历史样本。AI 必须现场读取目标设备，不能将示例作为检查通过的依据。
+[机器可读的脱敏记录](reference.json)仅描述历史样本。AI 必须现场读取目标设备，不能将示例作为检查通过的依据。

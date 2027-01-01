@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "board": "TB321FU",
+  "soc": "SM8650P",
+  "panel_tested": "CSOT",
+  "reference_firmware": {
+    "android_release": "16",
+    "zuxos": "ZUXOS_1.5.10.184",
+    "active_slot": "_a",
+    "boot_a_partition_bytes": 100663296,
+    "boot_a_lun": 4,
+    "boot_a_start_sector_4k": 112006,
+    "avb_algorithm": "SHA256_RSA4096",
+    "avb_aosp_testkey_pubkey_sha1": "2597c218aae470a130f61162feaae70afd97f011",
+    "avb_reference_rollback_index": 1770249600
+  },
+  "dualboot_manifest": {
+    "magic_ascii": "TB32DB01",
+    "magic_le_hex": "0x3130424432334254",
+    "version": 1,
+    "stub_bytes": 65536,
+    "manifest_offset": 64512,
+    "manifest_bytes": 72,
+    "default_timeout_ms": 3000
+  },
+  "partition_layout": {
+    "sector_bytes": 4096,
+    "protected_last_part": 15,
+    "android_data_part": 16,
+    "android_data_label": "userdata",
+    "esp_part": 17,
+    "esp_label": "linux_esp",
+    "esp_type_guid": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+    "esp_mib": 256,
+    "root_part": 18,
+    "root_label": "linxroot",
+    "root_type_guid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+    "f2fs_safety_margin_mib": 16,
+    "fh_loader_chunk_mib": 1536
+  },
+  "kubuntu_release": {
+    "tag": "tb321fu-kubuntu2604-fcitx5-plasma-keyboard-clean-20260629",
+    "url": "https://github.com/GUF296/ubuntu-y700-build-ci/releases/tag/tb321fu-kubuntu2604-fcitx5-plasma-keyboard-clean-20260629",
+    "archives_sha256": {
+      "boot.img.7z": "a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02",
+      "grub.img.7z": "526daa1c50fc9fa8f7dc525d5f4b2133fe3362b70f23d14a01ef0ce922129045",
+      "rootfs.img.7z.000": "19b047a48e7eda38a1f468ddb6fbd7f0145d8e851f8c3a54fb41d9b228ea2514",
+      "rootfs.img.7z.001": "d27cf3b58a837d326f10ecf9bc18367337de247718ebba278ec86a07bebf6091"
+    }
+  }
+}

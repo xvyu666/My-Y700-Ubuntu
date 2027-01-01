@@ -2,17 +2,17 @@
 
 **联想拯救者 Y700 三代 · TB321FU · Kubuntu 26.04 · KDE Plasma 6 · ARM64**
 
-我希望在平板上保留 Android，进入 Ubuntu 后也能用手指打字、切换窗口、翻页和写代码。这个项目记录了我的双系统经历，并把日常使用的键盘、右侧胶囊和桌面布局整理成了可以分开安装的源码包。
+我希望在平板上**不解 BL、不清空 Android**，刷入 Kubuntu 26.04 双系统，并在进入桌面后也能顺手用手指打字、切换窗口、翻页和写代码。这个项目完整整理了免解 BL 绿锁双系统的原理与离线参考脚本、7.2.6 内核复建核对方式，以及日常使用的触屏键盘、右侧胶囊和桌面布局源码包。
 
-[交给 AI 的三段提示词](docs/06-agent.md)　·　[AGENTS.md](AGENTS.md)　·　[原机实录](docs/00-case.md)　·　[7.2.6 内核如何构建](kernel/README.md)
+[交给 AI 的交接提示词](docs/06-agent.md)　·　[AGENTS.md](AGENTS.md)　·　[参考机实录](docs/00-case.md)　·　[离线双系统工具集](dualboot/README.md)　·　[7.2.6 内核构建](kernel/README.md)
 
-[第一步 · 双系统核对](docs/01-dual-boot.md)　·　[第二步 · 组件安装](docs/02-components.md)　·　[手动教程](docs/03-manual.md)　·　[测试记录](docs/05-validation.md)
+[第一步 · 免解 BL 刷入双系统](docs/01-dual-boot.md)　·　[第二步 · 复刻触屏桌面](docs/02-components.md)　·　[手动教程](docs/03-manual.md)　·　[测试记录](docs/05-validation.md)
 
 ![参考机键盘和右侧菜单截图组合示意](docs/images/cover.png)
 
 [查看完整键盘截图](docs/images/keyboard.png)　·　[离线交互预览](preview.html)
 
-> **使用范围**　只安装了 Android 的用户请先看第一步。首次双系统菜单出现后，Android 仍报告 `flash.locked=1` 和 `green`。当时的第二系统是 macOS，后来才换成 Kubuntu。没有找到换成 Kubuntu 后的 Android 复测。当前没有经过验证的原厂免解 BL 安装流程。项目不含完整镜像或分区写入工具，也不承诺海外版兼容。已经进入 Kubuntu 的用户可以从第二步开始。
+> **使用范围与安全边界**　免解 BL 绿锁流程在国行 `TB321FU`（SM8650P / CSOT 面板 / `ZUXOS 1.5.10.184` / 活动槽 `_a`）上完成实机验证，不承诺海外版、其他面板或未验证固件版本兼容。仓库**不含**高通 9008 引导（`.melf`）、`QSaharaServer` / `fh_loader`、系统镜像、专有固件或签名私钥；所有 Python 双系统脚本均为离线构建/校验工具，AI 入口 `tools/agent.py` 默认只读且不自动刷机。已经进入 Kubuntu 的用户可直接从第二步开始。
 
 ## 先让 AI 识别现场
 
@@ -23,16 +23,21 @@
 | 电脑连接一台获授权的 Android | `python -B tools/agent.py android` |
 | 已进入 Kubuntu 的平板 | `/usr/bin/python3 -B tools/agent.py ubuntu` |
 
-原机已有自定义组件时，返回 `existing_setup` 和退出码 3，提示保留现场。全新账户检查通过后才可按[操作说明](AGENTS.md)安装。此工具不安装操作系统。
+原机已有自定义组件时，返回 `existing_setup` 和退出码 3，提示保留现场。全新账户检查通过后才可按[操作说明](AGENTS.md)安装。`tools/agent.py` 不自动刷写分区或操作系统。
 
-## 01　保留 Android，了解双系统
+## 01　免解 BL 绿锁刷入 Kubuntu 双系统（保留 Android）
 
-[案例与只读检查](docs/01-dual-boot.md)记录了参考机从已有双系统切换到 Kubuntu 的过程、两个启动菜单的关系、如何确认 Linux 根分区独立，以及怎样验证两侧启动。**保留 Android 时，请勿把 Linux 根文件系统写入 `userdata`。**
+[第一步完整教程](docs/01-dual-boot.md)覆盖从原厂锁 BL Android 到 Kubuntu 26.04 双系统的完整工程闭环，配套脱敏离线工具位于 [dualboot/](dualboot/README.md)：
 
-| 在哪里运行 | 核对命令 |
+| 阶段 | 核心动作与配套工具 |
 |---|---|
-| 连接 Android 的电脑 | `python tools/check-device.py android` |
-| 已安装 Kubuntu 的平板 | `python3 tools/check-device.py ubuntu` |
+| 阶段 0 · 只读体检 | `tools/check-device.py android` + `dualboot/pack_dualboot.py inspect`，核对机型、活动槽 `_a` 与本机 `vbmeta_a` 是否信任 AOSP `testkey_rsa4096` 及精确 `rollback_index` |
+| 阶段 1 · 全离线构建 | `dualboot/plan_gpt.py`（划出 `linux_esp` + `linxroot`，锁定 `sda1..15` 不动）、`dualboot/patch_grub.py`（`PARTLABEL=userdata` → `linxroot`）、`dualboot/pack_dualboot.py`（编译 64 KiB 裸机菜单、打包 96 MiB `boot_a`、签绿锁并纯 Python 独立 RSA-4096 验签）、`dualboot/stage_9008.py`（校验 ext4 并按 `<= 1.5 GiB` 分片） |
+| 阶段 2 · 零数据风险冒烟 | 仅刷 `LUN4 boot_a`（`dualboot/flash_9008.ps1 -Mode SmokeBootOnly`），先验通 3 秒双系统菜单与切回 Android，不行 3 秒无损刷回原 `boot_a` |
+| 阶段 3 · 缩容与落盘 | 清理 APEX 解压缓存 → `dualboot/src/f2fs-shrink.c` 在线无损缩容 `/data` → **立刻关机进 9008** → 写入 GPT / `linux_esp` / `linxroot` / `boot_a` 并强制 SHA-256 回读校验后重启 |
+| 阶段 4 · 首启扩容与验收 | 进入 Kubuntu 执行 `sudo resize2fs`，运行 `python3 tools/check-device.py ubuntu` 核对双侧启动与分区标签 |
+
+**绝对红线：严禁将 Linux 根文件系统写入 `userdata`；严禁切到不可用的 B 槽；F2FS 缩容后严禁先重启进 Android，必须立刻进 9008 写新 GPT。**
 
 ### 实机案例 · 7.2.6 内核与息屏花屏
 

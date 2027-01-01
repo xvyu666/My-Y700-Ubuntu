@@ -14,6 +14,15 @@ jobs:
       - run: python3 install.py plan all
       - run: python3 -B tools/kernel-reference.py --help
       - run: |
+          python3 -B dualboot/plan_gpt.py --help
+          python3 -B dualboot/patch_grub.py --help
+          python3 -B dualboot/pack_dualboot.py --help
+          python3 -B dualboot/stage_9008.py --help
+      - run: |
+          cc -O2 -DF2FS_SELF_TEST_ONLY dualboot/src/f2fs-shrink.c -o /tmp/f2fs-self-test
+          /tmp/f2fs-self-test
+          rm -f /tmp/f2fs-self-test
+      - run: |
           bash -n tools/build.sh
           sh -n components/desktop/metrics
           sh -n components/desktop/y700-hud-metrics
