@@ -4,7 +4,7 @@
 
 我希望在平板上保留 Android，进入 Ubuntu 后也能用手指打字、切换窗口、翻页和写代码。这个项目记录了我的双系统经历，并把日常使用的键盘、右侧胶囊和桌面布局整理成了可以分开安装的源码包。
 
-[交给 AI 的三段提示词](docs/06-agent.md)　·　[AGENTS.md](AGENTS.md)　·　[原机实录](docs/00-case.md)
+[交给 AI 的三段提示词](docs/06-agent.md)　·　[AGENTS.md](AGENTS.md)　·　[原机实录](docs/00-case.md)　·　[7.2.6 内核如何构建](kernel/README.md)
 
 [第一步 · 双系统核对](docs/01-dual-boot.md)　·　[第二步 · 组件安装](docs/02-components.md)　·　[手动教程](docs/03-manual.md)　·　[测试记录](docs/05-validation.md)
 
@@ -12,7 +12,7 @@
 
 [查看完整键盘截图](docs/images/keyboard.png)　·　[离线交互预览](preview.html)
 
-> **预览版的范围**　只安装了 Android 的用户请先看第一步。首次双系统菜单出现后，Android 仍报告 `flash.locked=1` 和 `green`。当时的第二系统是 macOS，后来才换成 Kubuntu。没有找到换成 Kubuntu 后的 Android 复测。当前没有经过验证的原厂免解 BL 安装流程。项目不含完整镜像或分区写入工具，也不承诺海外版兼容。已经进入 Kubuntu 的用户可以从第二步开始。
+> **使用范围**　只安装了 Android 的用户请先看第一步。首次双系统菜单出现后，Android 仍报告 `flash.locked=1` 和 `green`。当时的第二系统是 macOS，后来才换成 Kubuntu。没有找到换成 Kubuntu 后的 Android 复测。当前没有经过验证的原厂免解 BL 安装流程。项目不含完整镜像或分区写入工具，也不承诺海外版兼容。已经进入 Kubuntu 的用户可以从第二步开始。
 
 ## 先让 AI 识别现场
 
@@ -33,6 +33,16 @@
 |---|---|
 | 连接 Android 的电脑 | `python tools/check-device.py android` |
 | 已安装 Kubuntu 的平板 | `python3 tools/check-device.py ubuntu` |
+
+### 实机案例 · 7.2.6 内核与息屏花屏
+
+原版 7.1.1 在这台 CSOT 平板上出现过唤醒花屏，系统截图看起来却正常。最后采用了 [社区发布的 7.2.6-12 内核](https://github.com/Gervasio1111/archlinux-tb321fu/releases/tag/tb321fu-repo)，保留原内核备用。机主在 60 Hz 下确认自动和按键唤醒恢复正常。暂未定位到单一补丁。
+
+[构建说明](kernel/README.md)包含固定版配方、387 条 Armada 补丁记录和 4 个额外补丁、工具链、CSOT 设备树选择及验证和回退记录。下列命令仅核对当前版本、内核配置及模块文件。桌面安装器不会更换内核。
+
+```bash
+python3 -B tools/kernel-reference.py --running
+```
 
 ## 02　复刻我的触屏桌面
 

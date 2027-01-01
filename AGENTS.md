@@ -36,6 +36,10 @@ python -B tools/agent.py android --compare android-before.json
 
 SSH 缺少桌面环境时，先确认当前用户确实有活动的本地 KDE Wayland 会话。必要时请在该会话的 Konsole 中运行。不要猜测用户编号、显示套接字或直接导出完整桌面环境。仅在本机用户总线已获授权、确实有该会话时，才可用 `systemctl --user show-environment` **在平板本地过滤**并只取 `WAYLAND_DISPLAY` 与 `XDG_CURRENT_DESKTOP`，不要把整份输出送入对话。不要在没有桌面会话时手工构造检查结果。
 
+### 核对内核时
+
+先看[内核实录](kernel/README.md)。若要核对现用版本，在平板用普通账户执行 `python3 -B tools/kernel-reference.py --running`。它独立于桌面安装器。输出 `review` 时列出差异，不能认定设备损坏或自动更换内核。输出 `match` 只表示核对项一致，实物唤醒和实际加载的设备树仍须另行核对。不要为了装桌面强制升级内核。复建仅限隔离的 ARM64 开发环境，不在日用系统中运行外部打包脚本或安装钩子。
+
 ## 3　按报告行动
 
 标准输出为单个 JSON，`schema=1`。解析 `status`、`next` 和退出码，保留标准错误供本机排查。传入非法参数时 argparse 会打印用法。不要仅凭退出码宣称安装成功。

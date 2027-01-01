@@ -1,0 +1,30 @@
+{
+  "release": "7.2.6-12-tb321fu",
+  "recipe_repo": "https://github.com/Gervasio1111/archlinux-tb321fu",
+  "recipe_commit": "ced97bdf40a61bf914356e992c1b908d7f35f521",
+  "recipe_path": "pkgbuilds/linux-tb321fu",
+  "package": "linux-tb321fu-7.2.6-12-aarch64.pkg.tar.zst",
+  "package_sha256": "059c33d60dbcab3cc85c8ea458859e0f98542cdb32e91988d911bbc520a581d6",
+  "linux_tar_xz_sha256": "039aef84f2b0994aeda3f4fcfc3d02ec9d7a9bbb9020ea264c43f446c860f606",
+  "armada_commit": null,
+  "armada_series_count": 387,
+  "recipe_sha256": {
+    "0900-tb321fu-panel-class-parameter.patch": "bc50c9c7ea9dee8ea693b5bc7f915fae78ecca5cf9ea269ad60d93f9f410b4d9",
+    "0901-tb321fu-nt36523-pen-lenovo-enable.patch": "9a0e5c1bc818a7ecf42c39c8c72e44d7c5b664ef368bca74af73d7b30a8d6650",
+    "0902-tb321fu-panel-pen-gate.patch": "34d9a4b7c005fe346c404e6669c6c618a1fe59b642b2047b5ef027690b3bdb6c",
+    "0903-tb321fu-panel-boe-vrr-floor.patch": "01271db8813868b99f0d8088d069c45e7f42c7dc7b9e62c7837efb0665731251",
+    "95-tb321fu-boot-sync.hook": "6f9909a310aac2738f3d4b8c5d7b19be3d4a804d45d36c5d75d97afda7eac038",
+    "PKGBUILD": "db00d3ad8f0294b09910f07ce4874ea5a67666b05dd57339b505a7e365604c21",
+    "armada-kernel-src.tar.gz": "aa44ef59746841b900c28621f0b8d1a511bc5885cf9a74a41ba0a96137ce9501",
+    "config.local": "111aee528f5033ea2e5fb189096cecc5169e25ca97124aaf446b780a6db15b4c",
+    "tb321fu-boot-sync": "b550174a9f8311f55bcf90d21808c883a1a4aae2f1a4295fbcbebc3c7c8e9e36",
+    "tb321fu-boot.conf": "f377b95cf9ffb412a2f53bf92a522d13bdb57af699a5402857c0c983f504f273"
+  },
+  "outputs_sha256": {
+    "Image": "9f8414668697908d6f3e4078a94fd41da9663ab0f211c50c9b57adafac9b66ba",
+    "sm8650-lenovo-tb321fu-csot.dtb": "7c020ce81aa441d12b873b4e73ef78edb480b73ae50b7f5c3e0ba34612e4af49",
+    "kernel.config": "19596656db4d748459c6ab556886d41005e84e391950f90015691c02ab2bad53"
+  },
+  "modules_count": 1635,
+  "modules_index_sha256": "a34f3c1cb6c8ab8a33ae802d3398f227142c58d6530c9439adcf9e152f260456"
+}
