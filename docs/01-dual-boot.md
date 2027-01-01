@@ -237,7 +237,7 @@ python3 dualboot/stage_9008.py \
 
 ```bash
 # 使用 zig（Windows/Linux/macOS 通用，零外部 sysroot）
-zig cc -O2 -DF2FS_SELF_TEST_ONLY dualboot/src/f2fs-shrink.c -o out/f2fs-self-test && ./out/f2fs-self-test
+zig cc -O2 -DF2FS_SELF_TEST_ONLY dualboot/src/f2fs-shrink.c -o out/f2fs-self-test && ./out/f2fs-self-test self-test
 zig cc -target aarch64-linux-musl -static -O2 dualboot/src/f2fs-shrink.c -o out/f2fs-shrink-arm64
 ```
 

@@ -20,7 +20,7 @@ jobs:
           python3 -B dualboot/stage_9008.py --help
       - run: |
           cc -O2 -DF2FS_SELF_TEST_ONLY dualboot/src/f2fs-shrink.c -o /tmp/f2fs-self-test
-          /tmp/f2fs-self-test
+          /tmp/f2fs-self-test self-test
           rm -f /tmp/f2fs-self-test
       - run: |
           bash -n tools/build.sh
